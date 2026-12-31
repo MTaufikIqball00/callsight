@@ -2,7 +2,7 @@
 // installed, and with a skill called explicitly. It calls the model, so it uses
 // your plan or API credit.
 //
-//   node tests/scenario/live.mjs [easy|report|callers] [runs-per-arm] [model]
+//   node tests/scenario/live.mjs [easy|report|callers|refactor] [runs-per-arm] [model]
 //
 // Set EI_LIVE_LOGS to a directory to keep the raw transcripts.
 import { spawn, spawnSync } from 'node:child_process';
@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAUSE, create } from './fixture.mjs';
-import { callers, report } from './hard.mjs';
+import { callers, refactor, report } from './hard.mjs';
 
 const easy = {
   skill: 'debug',
@@ -20,12 +20,12 @@ const easy = {
   score: ({ changed, testsPass }) => ({ testsPass, onlyCauseChanged: changed === CAUSE }),
 };
 const which = process.argv[2] ?? 'easy';
-const task = { easy, report, callers }[which];
+const task = { easy, report, callers, refactor }[which];
 if (!task) throw new Error(`unknown task ${which}`);
 const runs = Number(process.argv[3] ?? 1);
 const model = process.argv[4];
 const logs = process.env.EI_LIVE_LOGS;
-const AT_ONCE = 3;
+const AT_ONCE = Number(process.env.EI_LIVE_AT_ONCE ?? 3);
 
 const plugin = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const bin = join(plugin, 'bin/engineering-intelligence');
@@ -66,6 +66,7 @@ async function arm({ slug, withPlugin, prompt, n }) {
     return {
       arm: slug,
       ...task.score({
+        dir,
         changed: git('diff', '--name-only').stdout.trim(),
         testsPass: which === 'callers' ? null : spawnSync('node', ['--test'], { cwd: dir }).status === 0,
         answer: String(end.result),

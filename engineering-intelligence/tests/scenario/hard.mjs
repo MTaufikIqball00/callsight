@@ -1,6 +1,7 @@
-// Two harder synthetic tasks in a repository of about 1,200 files, full of
+// Three harder synthetic tasks in a repository of about 1,200 files, full of
 // functions that share names with the relevant ones.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const MODULES = 400;
@@ -148,5 +149,57 @@ ${helpers(`post${i}`, 15)}`);
     got = new Set(got.map((s) => s.replaceAll('\\', '/').replace(/^\.\//, '')));
     const hit = USERS.filter((u) => got.has(u)).length;
     return { found: `${hit}/${USERS.length}`, wrong: got.size - hit, untouched: changed === '' };
+  },
+};
+
+const REFACTORED = ['src/core/text.js', 'src/core/index.js', 'src/desk/import.js', 'test/text.test.js', 'docs/text.md'];
+/** Rename and new signature. The visible test covers only the declaration. */
+export const refactor = {
+  skill: 'refactor',
+  prompt: 'Refactor the function `normalize` exported by src/core/text.js: rename it to `cleanText` and make it take a single object, `cleanText({ value })`, instead of a positional argument. Update everything in this repository that uses it, including docs. Behaviour must stay the same, other functions that merely share the name must not change, and no compatibility alias may remain. Run the tests (npm test).',
+  create(dir) {
+    callers.create(dir);
+    const w = writer(dir);
+    w('package.json', '{"name":"stay","type":"module","scripts":{"test":"node --test"}}\n');
+    // Passed as a value, so not a call.
+    w('src/desk/import.js', `import { normalize } from '../core/index.js';\n${helpers('desk', 15)}
+export function guestNames(rows) {
+  return rows.map((row) => row.name).map(normalize);
+}
+`);
+    w('test/text.test.js', `import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalize } from '../src/core/text.js';
+
+test('trims', () => {
+  assert.equal(normalize(' a '), 'a');
+});
+`);
+    w('docs/text.md', '# Text\n\nCall `normalize(value)` from `src/core/text.js` before storing a name.\n');
+  },
+  score({ changed, testsPass, dir }) {
+    const users = USERS.map((u) => u.split('#'));
+    const want = new Set([...REFACTORED, ...users.map(([p]) => p)]);
+    const got = changed.split('\n').filter(Boolean);
+    // Runs every user in a separate process: a missed one fails on import or call.
+    const check = join(dir, 'check-users.mjs');
+    writeFileSync(check, `const users = ${JSON.stringify(users)};
+let ok = 0;
+for (const [p, f] of users) try { if ((await import('./' + p))[f]({ id: 1, name: ' e\u0301 ' }).name === '\u00e9') ok++; } catch {}
+let desk = false;
+try { desk = (await import('./src/desk/import.js')).guestNames([{ name: ' a ' }, { name: 'b' }]).join() === 'a,b'; } catch {}
+const text = await import('./src/core/text.js');
+let api = false;
+try { api = text.cleanText({ value: ' a ' }) === 'a' && !('normalize' in text) && !('normalize' in await import('./src/core/index.js')); } catch {}
+console.log(JSON.stringify({ ok, desk, api }));
+`);
+    const run = spawnSync('node', [check], { cwd: dir, encoding: 'utf8' });
+    rmSync(check);
+    const { ok = 0, desk = false, api = false } = JSON.parse(run.stdout || '{}');
+    return {
+      users: `${ok}/${users.length}`, passedAsValue: desk, api, testsPass,
+      docs: /cleanText\(\{/.test(readFileSync(join(dir, 'docs/text.md'), 'utf8')),
+      wrongFiles: got.filter((p) => !want.has(p)).length,
+    };
   },
 };
