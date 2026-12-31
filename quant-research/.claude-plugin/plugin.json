@@ -1,0 +1,9 @@
+{
+  "name": "quant-research",
+  "displayName": "Quant Research",
+  "version": "0.1.0",
+  "description": "Graduate-level mathematics for quantitative finance and a senior quant's research discipline, with a tested tool for backtest statistics",
+  "author": { "name": "MTaufikIqball00" },
+  "license": "MIT",
+  "keywords": ["quantitative-finance", "stochastic-calculus", "statistics", "backtesting", "market-microstructure"]
+}
