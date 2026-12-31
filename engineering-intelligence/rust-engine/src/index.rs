@@ -661,6 +661,55 @@ pub fn validate(root: &Path) -> Result<Validation> {
     Ok(Validation { ok: problems.is_empty(), schema_version: store::version(&c)?, problems, warnings })
 }
 
+/// What the session hooks may do in this repository without being asked.
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub enum Auto {
+    Build,
+    Refresh,
+    /// Too small to profit from an index.
+    Small,
+    /// Too large to index unasked, or switched off, or not a project.
+    Ask,
+}
+
+/// Below this many source files, reading directly was as cheap as an index.
+pub const AUTO_MIN: usize = 50;
+const AUTO_MAX: usize = 20_000;
+
+pub fn auto(root: &Path) -> Auto {
+    let off = std::env::var("ENGINEERING_INTELLIGENCE_AUTO").is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false"));
+    if off || !root.join(".git").exists() || guard_root(root).is_err() || store::check_dir(root).is_err() {
+        return Auto::Ask;
+    }
+    if store::exists(root) {
+        return Auto::Refresh;
+    }
+    let Ok(d) = discover::discover(root) else { return Auto::Ask };
+    let code = |p: &&String| matches!(parse::level(parse::language(p)), parse::Level::PartialAst | parse::Level::SymbolSearch);
+    match d.files.keys().filter(code).count() {
+        n if n < AUTO_MIN => Auto::Small,
+        n if n > AUTO_MAX => Auto::Ask,
+        _ => Auto::Build,
+    }
+}
+
+/// Create or refresh the index as `auto` allows. A damaged one is left alone.
+pub fn sync(root: &Path) -> Result<()> {
+    match auto(root) {
+        Auto::Build => {
+            // Nobody asked for these files, so Git must not list any of them.
+            let d = store::dir(root);
+            if !d.exists() {
+                std::fs::create_dir_all(&d)?;
+                std::fs::write(d.join(".gitignore"), "*\n")?;
+            }
+            run(root, false, true).map(drop)
+        }
+        Auto::Refresh if status(root, true)?.state != "FRESH" => run(root, false, true).map(drop),
+        _ => Ok(()),
+    }
+}
+
 /// Find the repository root for `start`: Git's top level, else the nearest
 /// ancestor that already has an index, else `start` itself.
 pub fn find_root(start: &Path) -> Result<std::path::PathBuf> {

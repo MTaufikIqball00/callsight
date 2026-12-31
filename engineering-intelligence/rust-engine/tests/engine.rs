@@ -556,7 +556,11 @@ fn user_text_in_architecture_survives() {
 }
 
 fn hook(cwd: &str) -> (String, Option<i32>) {
-    let mut c = Command::new(BIN).args(["hook", "session-start"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    run_hook("session-start", cwd, "")
+}
+
+fn run_hook(which: &str, cwd: &str, auto: &str) -> (String, Option<i32>) {
+    let mut c = Command::new(BIN).args(["hook", which]).env("ENGINEERING_INTELLIGENCE_AUTO", auto).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     use std::io::Write;
     write!(c.stdin.take().unwrap(), "{}", serde_json::json!({"cwd": cwd, "hook_event_name": "SessionStart"})).unwrap();
     let o = c.wait_with_output().unwrap();
@@ -568,17 +572,63 @@ fn session_hook() {
     let r = Repo::new(true);
     let at = |r: &Repo| hook(r.0.join("src").to_str().unwrap());
     let (t, code) = at(&r);
-    assert!(t.contains("missing") && code == Some(0), "{t}");
+    assert_eq!((t.as_str(), code), ("", Some(0)), "silent in small projects");
     assert!(!r.0.join(ei::DIR).exists(), "the hook must not create anything");
     r.ok(&["index"]);
     assert!(at(&r).0.contains("FRESH"));
     r.write("src/mail/send.ts", "export function longer_than_before() { return 12345; }\n");
     let (t, _) = at(&r);
-    assert!(t.contains("STALE") && t.contains("refresh") && t.len() < 300, "{t}");
+    assert!(t.contains("STALE") && t.contains("refresh") && t.len() < 320, "{t}");
     fs::write(r.0.join(ei::DIR).join("index.db"), "junk junk junk junk").unwrap();
     let (t, code) = at(&r);
     assert!(t.contains("unusable") && code == Some(0), "{t}");
     let plain = Repo::new(false);
     assert_eq!(at(&plain), (String::new(), Some(0)), "silent outside Git projects without an index");
     assert_eq!(hook("/definitely/not/here").1, Some(0));
+}
+
+#[test]
+fn automatic_index() {
+    let r = Repo::new(true);
+    let at = |which: &str, auto: &str| {
+        let (t, code) = run_hook(which, r.0.to_str().unwrap(), auto);
+        assert_eq!(code, Some(0));
+        t
+    };
+    let dir = r.0.join(ei::DIR);
+    at("sync", "");
+    assert!(!dir.exists(), "small projects are left alone");
+
+    for i in 0..ei::index::AUTO_MIN {
+        r.write(&format!("src/many/m{i}.ts"), &format!("export function f{i}() {{ return {i}; }}\n"));
+    }
+    r.commit("grown");
+    at("sync", "0");
+    assert!(!dir.exists(), "switched off");
+    assert!(at("session-start", "off").contains("missing"));
+    assert!(at("session-start", "").contains("being built") && !dir.exists(), "reporting creates nothing");
+
+    assert_eq!(at("sync", ""), "");
+    assert_eq!(r.state(), "FRESH");
+    r.assert_equals_rebuild();
+    let git = Command::new("git").arg("-C").arg(&r.0).args(["status", "--porcelain"]).output().unwrap();
+    assert!(git.stdout.is_empty(), "an automatic index stays out of git status");
+
+    r.write("src/many/m0.ts", "export function replaced() { return 'longer than before'; }\n");
+    at("sync", "0");
+    assert_eq!(r.state(), "STALE");
+    at("sync", "");
+    assert_eq!(r.state(), "FRESH");
+    assert_eq!(r.paths(&["query", "symbol", "replaced"]), ["src/many/m0.ts"]);
+
+    fs::write(dir.join("index.db"), "junk junk junk junk").unwrap();
+    at("sync", "");
+    assert_eq!(fs::read(dir.join("index.db")).unwrap(), b"junk junk junk junk", "damage is reported, not repaired unasked");
+
+    let plain = Repo::new(false);
+    for i in 0..ei::index::AUTO_MIN {
+        plain.write(&format!("src/m{i}.ts"), "export const x = 1;\n");
+    }
+    run_hook("sync", plain.0.to_str().unwrap(), "");
+    assert!(!plain.0.join(ei::DIR).exists(), "only Git repositories");
 }

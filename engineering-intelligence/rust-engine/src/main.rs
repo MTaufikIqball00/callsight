@@ -41,6 +41,7 @@ USAGE: engineering-intelligence <command> [options]
   fact remove <id>
   export <files|symbols|deps|modules|facts|manifest>   JSON on stdout
   hook session-start         one-line status for the plugin's hook (JSON on stdin)
+  hook sync                  create or refresh the index when it is worth it
 
 OPTIONS: --root <dir>  --json  --limit <n> (default 20; refs and callers 100)  --help  --version
   --quick compares size and time only; the default compares content hashes.
@@ -386,15 +387,26 @@ fn export(root: &Path, what: &str) -> Result<Out> {
     out(format!("{}\n", serde_json::to_string(&v)?), v)
 }
 
-/// SessionStart hook: at most a few lines, never an error, never a full read.
-fn hook() -> Option<String> {
+/// SessionStart hooks: at most a few lines, never an error, never a full read.
+/// `sync` does the work in the background while `session-start` reports.
+fn hook(sync: bool) -> Option<String> {
     let input: Value = serde_json::from_str(&read_stdin().ok()?).unwrap_or_default();
     let cwd = input["cwd"].as_str().map(PathBuf::from).or_else(|| std::env::current_dir().ok())?;
     let root = index::find_root(&cwd).ok()?;
+    if sync {
+        let _ = index::sync(&root);
+        return None;
+    }
     const CLI: &str = "engineering-intelligence";
+    let auto = index::auto(&root);
     if !store::exists(&root) {
-        // Stay quiet outside projects.
-        return (root.join(".git").exists() && index::guard_root(&root).is_ok()).then(|| {
+        if auto == index::Auto::Build {
+            return Some(format!(
+                "Codebase index: being built in the background. Once ready, `{CLI} query callers <name> --in <declaring file>` shows who uses something and `query find <words>` locates code. Until then use Grep."
+            ));
+        }
+        // Stay quiet outside projects and in small ones.
+        return (auto != index::Auto::Small && root.join(".git").exists() && index::guard_root(&root).is_ok()).then(|| {
             format!("Codebase index: missing. For work spanning several files, `{CLI} index` builds a local one.")
         });
     }
@@ -402,6 +414,7 @@ fn hook() -> Option<String> {
         Ok(s) => {
             let next = match s.state {
                 "FRESH" => format!("To see who uses something: `{CLI} query callers <name> --in <declaring file>`. To locate code: `query find <words>`."),
+                _ if auto == index::Auto::Refresh => format!("Being updated in the background; `{CLI} refresh` makes sure of it."),
                 "EMPTY" => format!("Run `{CLI} index`."),
                 _ => format!("Run `{CLI} refresh` before relying on it."),
             };
@@ -497,7 +510,7 @@ fn dispatch(a: &Args) -> Result<Out> {
 fn main() -> ExitCode {
     // The hook must never fail a session, whatever its input.
     if std::env::args().nth(1).as_deref() == Some("hook") {
-        if let Some(t) = hook() {
+        if let Some(t) = hook(std::env::args().nth(2).as_deref() == Some("sync")) {
             let _ = writeln!(std::io::stdout(), "{t}");
         }
         return ExitCode::SUCCESS;

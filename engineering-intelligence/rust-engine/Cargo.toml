@@ -1,6 +1,6 @@
 [package]
 name = "engineering-intelligence"
-version = "0.4.0"
+version = "0.6.0"
 edition = "2024"
 license = "MIT"
 description = "Local, incremental codebase index used by the engineering-intelligence Claude Code plugin"
