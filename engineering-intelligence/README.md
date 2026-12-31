@@ -11,7 +11,7 @@ Setup: [INSTALL.md](INSTALL.md). Settings: [CONFIGURATION.md](CONFIGURATION.md).
 ## Use
 
 ```bash
-engineering-intelligence index                      # once per repository
+engineering-intelligence index                      # automatic in larger Git projects
 engineering-intelligence refresh                    # after changes
 engineering-intelligence query find invoice total
 engineering-intelligence query symbol renderInvoice
@@ -30,7 +30,7 @@ In Claude Code the skills run these commands. Ask normally, or call one by name,
 
 There are no agents. Versions up to 0.3.0 had twelve, and five more skills. They were removed because their descriptions cost context in every session and no test showed a benefit from them.
 
-One hook runs at session start and adds a single line about index freshness.
+Two hooks run at session start: one adds a single line about the index, the other creates or refreshes it in the background where that is worthwhile. See [CONFIGURATION.md](CONFIGURATION.md#hooks).
 
 ## Language support
 

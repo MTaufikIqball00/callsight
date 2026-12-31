@@ -1,7 +1,7 @@
 {
   "name": "engineering-intelligence",
   "displayName": "Engineering Intelligence",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Local incremental codebase index (Rust, SQLite) for finding callers, dependencies and symbols, with evidence-based debugging and refactoring skills",
   "author": { "name": "MTaufikIqball00" },
   "license": "MIT",

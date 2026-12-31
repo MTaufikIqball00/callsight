@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- The index is created and refreshed in the background at session start, in Git repositories with 50 to 20,000 source files. `ENGINEERING_INTELLIGENCE_AUTO=0` turns this off. Small projects get no index and no status line.
+- `setup.ps1` and `setup.sh` build and install everything with one command.
+- Existing indexes are parsed once in full after this update.
+
 ## 0.5.0
 
 - New skill `refactor`: renames, moves and signature changes with every user accounted for. In a first live test it was as correct as plain Claude Code and cost about the same.
