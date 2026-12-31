@@ -12,6 +12,8 @@ These rules work on names and one content pattern. A secret in an ordinary sourc
 
 **Your data.** Nothing outside `.engineering-intelligence/` is written. A damaged or outdated database is renamed, not deleted, and a damaged one is replaced only with `--rebuild`. Updates are one transaction. File permissions are inherited from the folder; the engine does not tighten them.
 
+**Automatic indexing.** At session start the plugin may create `.engineering-intelligence/` in a Git repository without asking, under the same exclusions. Set `ENGINEERING_INTELLIGENCE_AUTO=0` to prevent it, for example before opening code you do not trust.
+
 **Permissions.** The skills pre-approve `Bash(engineering-intelligence *)` while they are active, and nothing else.
 
 **Untrusted repositories.** File names and identifiers in the output come from the repository and could be written to mislead. Parsers are C libraries reading untrusted input; keep them updated. Run `cargo audit` in `rust-engine/` to check dependencies. It has not been run for this release.

@@ -1,6 +1,6 @@
 # Configuration
 
-There is no settings file. Behaviour is controlled by the exclusion file and command options.
+There is no settings file. Behaviour is controlled by the exclusion file, command options and one environment variable (see [Hooks](#hooks)).
 
 ## Exclusions
 
@@ -47,8 +47,23 @@ Exit codes: 0 success, 1 error, 2 usage, 3 no index, 4 index unusable, 5 validat
 
 Files above 1 MiB are fingerprinted but not parsed. Summaries list at most 40 modules.
 
-## Hook
+## Hooks
 
-`hooks/hooks.json` runs `engineering-intelligence hook session-start` with a 10-second timeout. It compares size and modification time, changes nothing and always exits with 0. It is silent outside Git repositories that have no index. To turn it off, disable the plugin or remove the entry from your copy.
+Two run when a session starts. Both always exit with 0.
+
+- `hook session-start` (10-second timeout) prints one line about the index and changes nothing.
+- `hook sync` runs in the background and does what fits the project:
+
+| Project | Action |
+|---|---|
+| Has an index | Refresh it if files changed (by size and time) |
+| Git repository, 50 to 20,000 source files | Create an index |
+| Fewer than 50 source files | Nothing, and no line in the session: reading directly was as cheap in tests |
+| More than 20,000, not a Git repository, home directory or drive root | Nothing |
+| Damaged index, or one from a newer version | Nothing; the status line says what to run |
+
+An index created this way ignores its whole folder in Git, so `git status` stays clean. To share `DECISIONS.md` or `exclude`, change `.engineering-intelligence/.gitignore`. A session that ends before the work is done leaves the previous state intact, and the next session tries again.
+
+To switch the automatic part off, set `ENGINEERING_INTELLIGENCE_AUTO=0`, for one project under `env` in its `.claude/settings.json`.
 
 There is no hook after edits or at the end of a turn. Freshness comes from fingerprints, so marking files dirty would start a process for every edit and add no information.
