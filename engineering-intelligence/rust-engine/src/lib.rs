@@ -8,6 +8,7 @@ pub mod parse;
 pub mod project;
 pub mod resolve;
 pub mod secrets;
+pub mod store;
 pub mod util;
 
 /// Directory, relative to the repository root, that holds all index state.
