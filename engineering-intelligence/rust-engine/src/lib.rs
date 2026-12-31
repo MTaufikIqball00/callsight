@@ -8,6 +8,7 @@ pub mod git;
 pub mod index;
 pub mod parse;
 pub mod project;
+pub mod query;
 pub mod report;
 pub mod resolve;
 pub mod secrets;
