@@ -2,6 +2,7 @@
 //! It has no network code and never stores source text.
 
 pub mod error;
+pub mod util;
 
 /// Directory, relative to the repository root, that holds all index state.
 pub const DIR: &str = ".engineering-intelligence";
