@@ -10,6 +10,20 @@ Callsight is a Claude Code plugin with a local codebase index written in Rust an
 | [quant-research/](quant-research/README.md) | A separate plugin: quantitative mathematics and trading research. Works without the index |
 | [archive/](archive/README.md) | Agents and skills removed in 0.4.0; not loaded |
 
-Start with [INSTALL.md](engineering-intelligence/INSTALL.md). What was measured, including where the plugin did not help, is in [TOKEN-OPTIMIZATION.md](engineering-intelligence/TOKEN-OPTIMIZATION.md).
+## Install
+
+From a clone of the repository, one command builds the engine if needed, then installs or updates both plugins for your user:
+
+```powershell
+pwsh -File setup.ps1        # Windows; or: powershell -ExecutionPolicy Bypass -File setup.ps1
+```
+
+```bash
+sh setup.sh                 # Linux, macOS (not tested there)
+```
+
+Start a new Claude Code session afterwards. Nothing else is needed: Claude picks the skills, and in Git projects with at least 50 source files the index is created and kept current in the background.
+
+Manual steps and removal: [INSTALL.md](engineering-intelligence/INSTALL.md). What was measured, including where the plugin did not help, is in [TOKEN-OPTIMIZATION.md](engineering-intelligence/TOKEN-OPTIMIZATION.md).
 
 License: [MIT](engineering-intelligence/LICENSE).

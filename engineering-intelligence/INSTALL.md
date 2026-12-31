@@ -8,6 +8,20 @@
 
 The executable is not in the repository. After cloning, build the engine once before using or installing the plugin.
 
+## Quick setup
+
+From a clone of the repository, one command builds the engine if needed, then installs or updates both plugins for your user:
+
+```powershell
+pwsh -File setup.ps1        # Windows; or: powershell -ExecutionPolicy Bypass -File setup.ps1
+```
+
+```bash
+sh setup.sh                 # Linux, macOS (not tested there)
+```
+
+Without a Rust toolchain it installs only `quant-research` and says so. The sections below are the same steps by hand.
+
 ## Build the engine
 
 Windows (PowerShell):
@@ -47,6 +61,8 @@ claude plugin list
 These commands were tested with a separate configuration directory. They record the marketplace and plugin in your user settings and make the plugin available in every repository. Start a new session afterwards.
 
 ## First use in a repository
+
+Nothing to do in a Git repository with at least 50 source files: the index is built in the background when a session starts (see [CONFIGURATION.md](CONFIGURATION.md#hooks)). Elsewhere, or to do it at once:
 
 ```bash
 engineering-intelligence doctor
