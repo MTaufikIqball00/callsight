@@ -10,6 +10,10 @@ publish = false
 name = "ei"
 path = "src/lib.rs"
 
+[[bin]]
+name = "engineering-intelligence"
+path = "src/main.rs"
+
 [dependencies]
 blake3 = "1.8.9"
 ignore = "0.4.35"
