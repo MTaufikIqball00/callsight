@@ -147,6 +147,10 @@ Same project, engine 0.3.0, every exported function or component with at least o
 
 **No clear benefit.** Input was 12% lower with the skill and cost 3% higher. About 50 edits dominate the cost, and finding the users is a small part. In the transcripts read, Claude first wrote one script for all edits, which this unattended test did not permit, and then edited file by file. With permission to run scripts the numbers would differ in every arm.
 
+### Automatic index (live, one run)
+
+Plugin 0.6.0, claude-sonnet-5-6, the synthetic project with 1,227 indexed files and no index at the start. Asked in plain words who uses `normalize`, without naming a skill, Claude used the index that had been built meanwhile, checked with Grep, and answered 23 correctly (165,094 input tokens, 0.09 USD). In a second session a changed file was picked up without a command. This shows that the mechanism works, not that it saves tokens.
+
 ## When it is worth using
 
 - Yes: "who uses this", impact of changing a shared function, in a project with many call sites. Call the `codebase-index` skill.
