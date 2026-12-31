@@ -1,12 +1,17 @@
 {
   "name": "engineering-intelligence-local",
-  "description": "Local marketplace for the engineering-intelligence plugin",
+  "description": "Local marketplace for the engineering-intelligence and quant-research plugins",
   "owner": { "name": "MTaufikIqball00" },
   "plugins": [
     {
       "name": "engineering-intelligence",
       "source": "./engineering-intelligence",
       "description": "Local codebase index with lookup, debugging and refactoring skills"
+    },
+    {
+      "name": "quant-research",
+      "source": "./quant-research",
+      "description": "Quantitative mathematics and systematic trading research skills"
     }
   ]
 }
