@@ -7,7 +7,7 @@ The aim is to stop re-reading irrelevant or unchanged code, never to skip source
 - **On demand.** Only names and descriptions of skills are always listed. Skill bodies load when used, references only when a skill opens one.
 - **Locations, not content.** Queries return `path:lines`, 20 rows by default (100 for callers) with the full count. Claude then reads those lines.
 - **Freshness is cheap.** A refresh runs locally and prints a few lines. Queries flag results from files that changed.
-- **Few components.** Two skills and no agents, because every description is paid for in each session.
+- **Few components.** Three skills and no agents, because every description is paid for in each session.
 - **One line at session start** from the hook.
 
 ## Measured
@@ -16,9 +16,9 @@ Windows 11 x64, 8 logical processors, 2026-12-31, engine 0.1.0 unless noted. Sin
 
 ### Fixed cost
 
-`claude plugin details` estimates about 132 tokens in every session for 0.4.0, and 580 to 620 tokens each time a skill is used. The session-start hook adds one more line, which that estimate leaves out. Version 0.3.0, with twelve agents and seven skills, was estimated at 1,063 tokens.
+`claude plugin details` estimates about 192 tokens in every session for 0.5.0 (132 for 0.4.0), and 580 to 630 tokens each time a skill is used. The session-start hook adds one more line, which that estimate leaves out. Version 0.3.0, with twelve agents and seven skills, was estimated at 1,063 tokens.
 
-All live measurements below were made with the larger versions. They have not been repeated with 0.4.0.
+Except for the refactoring task, all live measurements below were made with the larger versions. They have not been repeated since.
 
 ### Retrieval benchmark (no model)
 
@@ -135,6 +135,18 @@ What this shows:
 
 Same project, engine 0.3.0, every exported function or component with at least one call: 105 declarations, 254 call sites. `query callers --in` returned 254 locations, all correct, none missing. This is one project in one language, and it covers static calls only.
 
+### Refactoring (live, synthetic)
+
+`live.mjs refactor 2 sonnet` with two sessions at a time, claude-sonnet-5-6, plugin 0.5.0, two runs per arm, means. One of hundreds of functions named `normalize` is renamed and gets a new signature. It has 23 callers, some through a re-export, a namespace or an alias, plus one use as a callback, one test and one document. The visible test covers only the declaration; a hidden check runs every user.
+
+| Arm | Users correct | Callback, docs, tests | Wrong files changed | Tool output, characters | Input tokens | Output tokens | USD |
+|---|---|---|---|---|---|---|---|
+| Without plugin | 23 of 23, twice | all correct | 0 | 49,994 | 669,699 | 15,594 | 0.426 |
+| Plugin installed | 23 of 23, twice | all correct | 0 | 44,849 | 635,456 | 15,085 | 0.408 |
+| `refactor` skill called | 23 of 23, twice | all correct | 0 | 54,626 | 588,020 | 16,361 | 0.439 |
+
+**No clear benefit.** Input was 12% lower with the skill and cost 3% higher. About 50 edits dominate the cost, and finding the users is a small part. In the transcripts read, Claude first wrote one script for all edits, which this unattended test did not permit, and then edited file by file. With permission to run scripts the numbers would differ in every arm.
+
 ## When it is worth using
 
 - Yes: "who uses this", impact of changing a shared function, in a project with many call sites. Call the `codebase-index` skill.
@@ -144,6 +156,6 @@ Same project, engine 0.3.0, every exported function or component with at least o
 
 Very large real repositories; languages other than JavaScript; long sessions with several tasks; smaller models or restricted search tools. Synthetic code is regular and easy to grep, which favours working without an index.
 
-The live script uses your plan or API credit. The runs in the tables above were reported as 1.03, 1.50, 1.56 and 2.39 USD.
+The live script uses your plan or API credit. The runs in the tables above were reported as 1.03, 1.50, 1.56, 2.39 and 2.55 USD.
 
 `stats` shows files parsed, run counts and durations for your own repository. Bytes and lines are not tokens.
