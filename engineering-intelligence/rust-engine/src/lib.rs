@@ -3,6 +3,7 @@
 
 pub mod error;
 pub mod git;
+pub mod secrets;
 pub mod util;
 
 /// Directory, relative to the repository root, that holds all index state.
