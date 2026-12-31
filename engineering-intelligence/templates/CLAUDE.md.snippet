@@ -1,0 +1,7 @@
+## Codebase intelligence
+
+- This project has a local index. Overview: `.engineering-intelligence/INDEX.md`.
+- Before relying on it, run `engineering-intelligence status`; if it is stale, run `engineering-intelligence refresh`. Do not rebuild it.
+- Locate code with `engineering-intelligence query ...`, then read only the relevant lines. Current source always overrides the index.
+- State what is verified, inferred or unknown, with `path:line` evidence. Never report a test that did not run.
+- After changing code, run `engineering-intelligence refresh`.
