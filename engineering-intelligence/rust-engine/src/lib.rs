@@ -3,6 +3,7 @@
 
 pub mod discover;
 pub mod error;
+pub mod facts;
 pub mod git;
 pub mod parse;
 pub mod project;
