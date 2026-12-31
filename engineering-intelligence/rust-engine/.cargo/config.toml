@@ -1,0 +1,12 @@
+# Keep build output out of the plugin directory: Claude Code may copy that
+# directory into its plugin cache, and a target/ folder is hundreds of MB.
+[build]
+target-dir = "../../.build/ei-target"
+
+# Without this the executable needs libunwind.dll from the LLVM-MinGW toolchain
+# and fails to start in any shell that does not have it on PATH.
+[target.x86_64-pc-windows-gnullvm]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

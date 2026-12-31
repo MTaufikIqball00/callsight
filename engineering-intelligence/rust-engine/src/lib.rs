@@ -1,0 +1,7 @@
+//! Codebase intelligence engine: a local, incremental index of a repository.
+//! It has no network code and never stores source text.
+
+
+/// Directory, relative to the repository root, that holds all index state.
+pub const DIR: &str = ".engineering-intelligence";
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
