@@ -51,7 +51,7 @@ for (const p of [...docs, ...skills.map((s) => s[1])])
   }
 
 const hooks = JSON.parse(read('hooks/hooks.json')).hooks;
-for (const h of Object.values(hooks).flat().flatMap((g) => g.hooks)) if (!h.args || !h.timeout) fail('hooks need exec form and a timeout');
+for (const h of Object.values(hooks).flat().flatMap((g) => g.hooks)) if (!h.args || !(h.timeout || h.async)) fail('hooks need exec form, and a timeout unless async');
 
 console.log(`${skills.length} skills, ${listing} characters of always-listed descriptions`);
 errors.forEach((e) => console.error('FAIL ' + e));

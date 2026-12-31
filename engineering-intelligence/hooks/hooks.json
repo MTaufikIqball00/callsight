@@ -1,5 +1,5 @@
 {
-  "description": "Report index freshness once when a session starts",
+  "description": "When a session starts, report on the index and bring it up to date in the background",
   "hooks": {
     "SessionStart": [
       {
@@ -10,6 +10,12 @@
             "command": "${CLAUDE_PLUGIN_ROOT}/bin/engineering-intelligence",
             "args": ["hook", "session-start"],
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/bin/engineering-intelligence",
+            "args": ["hook", "sync"],
+            "async": true
           }
         ]
       }
