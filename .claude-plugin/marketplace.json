@@ -6,7 +6,7 @@
     {
       "name": "engineering-intelligence",
       "source": "./engineering-intelligence",
-      "description": "Local codebase index with lookup and debugging skills"
+      "description": "Local codebase index with lookup, debugging and refactoring skills"
     }
   ]
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- New skill `refactor`: renames, moves and signature changes with every user accounted for. In a first live test it was as correct as plain Claude Code and cost about the same.
+- New live task `live.mjs refactor`; `EI_LIVE_AT_ONCE` sets how many sessions run together.
+- The engine is unchanged and stays at 0.4.0, so existing indexes are not parsed again.
+
 ## 0.4.0
 
 - Removed the twelve agents, the `engineering`, `architecture`, `code-review`, `security-audit` and `performance` skills, and the references only they used.

@@ -26,6 +26,7 @@ In Claude Code the skills run these commands. Ask normally, or call one by name,
 |---|---|
 | `codebase-index` | Callers, impact, dependencies, symbols; keeping the index current |
 | `debug` | Root cause, minimal fix, regression test |
+| `refactor` | Rename, move or change a signature, and update every user |
 
 There are no agents. Versions up to 0.3.0 had twelve, and five more skills. They were removed because their descriptions cost context in every session and no test showed a benefit from them.
 
@@ -50,7 +51,7 @@ No language is rated FULL_AST. Import resolution per language is in [references/
 
 ## Known limitations
 
-- Benefits are narrow. In 36 live runs accuracy never differed from plain Claude Code. Token use fell clearly only for a wide caller lookup in a real project with the `codebase-index` skill (42% less input); elsewhere it was usually similar or higher. See [TOKEN-OPTIMIZATION.md](TOKEN-OPTIMIZATION.md).
+- Benefits are narrow. In 42 live runs accuracy never differed from plain Claude Code. Token use fell clearly only for a wide caller lookup in a real project with the `codebase-index` skill (42% less input); elsewhere it was usually similar or higher. See [TOKEN-OPTIMIZATION.md](TOKEN-OPTIMIZATION.md).
 - Claude Code occasionally did not find the command on the Bash PATH (2 of 12 plugin sessions in the hard tests, cause unknown). The skills name the full path as a fallback and otherwise continue without the index.
 - Call and reference links match names. Overloads, dynamic dispatch, dependency injection and reflection are not resolved. Each result shows how strong its link is.
 - A file that is renamed and edited between two refreshes is treated as deleted and added; facts about it become STALE.
