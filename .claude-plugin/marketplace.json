@@ -1,0 +1,12 @@
+{
+  "name": "engineering-intelligence-local",
+  "description": "Local marketplace for the engineering-intelligence plugin",
+  "owner": { "name": "MTaufikIqball00" },
+  "plugins": [
+    {
+      "name": "engineering-intelligence",
+      "source": "./engineering-intelligence",
+      "description": "Local codebase index with lookup and debugging skills"
+    }
+  ]
+}
