@@ -1,6 +1,7 @@
 //! Codebase intelligence engine: a local, incremental index of a repository.
 //! It has no network code and never stores source text.
 
+pub mod discover;
 pub mod error;
 pub mod git;
 pub mod secrets;
