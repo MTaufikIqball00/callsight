@@ -4,6 +4,7 @@
 pub mod discover;
 pub mod error;
 pub mod git;
+pub mod parse;
 pub mod secrets;
 pub mod util;
 
