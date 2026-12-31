@@ -1,3 +1,4 @@
 .build/
 # Built per machine by engineering-intelligence/scripts/build.*
 engineering-intelligence/bin/
+__pycache__/
