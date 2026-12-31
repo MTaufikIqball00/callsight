@@ -6,6 +6,7 @@ pub mod error;
 pub mod git;
 pub mod parse;
 pub mod project;
+pub mod resolve;
 pub mod secrets;
 pub mod util;
 
