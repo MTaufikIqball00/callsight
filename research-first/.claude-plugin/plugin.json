@@ -1,0 +1,9 @@
+{
+  "name": "research-first",
+  "displayName": "Research First",
+  "version": "0.1.0",
+  "description": "Bases implementation plans on verified journal papers, preferring Scopus-indexed Q1 to Q3 journals, and holds back plans whose papers were not checked",
+  "author": { "name": "MTaufikIqball00" },
+  "license": "MIT",
+  "keywords": ["research", "evidence", "planning", "scopus", "doi"]
+}
