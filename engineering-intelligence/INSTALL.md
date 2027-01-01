@@ -10,7 +10,7 @@ The executable is not in the repository. After cloning, build the engine once be
 
 ## Quick setup
 
-From a clone of the repository, one command builds the engine if needed, then installs or updates both plugins for your user:
+From a clone of the repository, one command builds the engine if needed, then installs or updates all plugins for your user:
 
 ```powershell
 pwsh -File setup.ps1        # Windows; or: powershell -ExecutionPolicy Bypass -File setup.ps1
@@ -20,7 +20,7 @@ pwsh -File setup.ps1        # Windows; or: powershell -ExecutionPolicy Bypass -F
 sh setup.sh                 # Linux, macOS (not tested there)
 ```
 
-Without a Rust toolchain it installs only `quant-research` and says so. The sections below are the same steps by hand.
+Without a Rust toolchain it skips `engineering-intelligence` and says so. The sections below are the same steps by hand.
 
 ## Build the engine
 

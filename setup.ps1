@@ -1,4 +1,4 @@
-# Install or update both plugins for your user. Builds the engine only when needed.
+# Install or update all plugins for your user. Builds the engine only when needed.
 #   pwsh -File setup.ps1            (or: powershell -ExecutionPolicy Bypass -File setup.ps1)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -12,7 +12,7 @@ function Invoke-Claude {
 if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
     throw 'claude not found. Install Claude Code first: https://code.claude.com/docs/en/setup'
 }
-$plugins = @('quant-research')
+$plugins = @('quant-research', 'research-first')
 
 $engine = Join-Path $root 'engineering-intelligence'
 $exe = Join-Path $engine 'bin/engineering-intelligence.exe'

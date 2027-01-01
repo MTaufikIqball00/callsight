@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install or update both plugins for your user. Builds the engine only when needed.
+# Install or update all plugins for your user. Builds the engine only when needed.
 #   sh setup.sh
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -8,7 +8,7 @@ command -v claude >/dev/null 2>&1 || {
   echo "claude not found. Install Claude Code first: https://code.claude.com/docs/en/setup" >&2
   exit 1
 }
-plugins=quant-research
+plugins="quant-research research-first"
 
 engine=$root/engineering-intelligence
 want="engineering-intelligence $(sed -n 's/^version = "\(.*\)"/\1/p' "$engine/rust-engine/Cargo.toml" | head -n 1)"
