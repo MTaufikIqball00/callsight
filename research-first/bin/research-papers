@@ -1,0 +1,11 @@
+#!/bin/sh
+# Windows often has a python3 stub that only opens the Store, so try python first.
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+[ "${OSTYPE:-}" = msys ] || [ -n "${MSYSTEM:-}" ] && root=$(cygpath -m "$root")
+for py in python python3; do
+  if "$py" -c 'import sys; sys.exit(sys.version_info < (3, 8))' >/dev/null 2>&1; then
+    exec "$py" "$root/scripts/papers.py" "$@"
+  fi
+done
+echo "research-papers needs Python 3.8 or newer" >&2
+exit 1
