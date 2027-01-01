@@ -8,11 +8,12 @@ Callsight is a Claude Code plugin with a local codebase index written in Rust an
 |---|---|
 | [engineering-intelligence/](engineering-intelligence/README.md) | The plugin: engine, skills, hook, tests and documentation |
 | [quant-research/](quant-research/README.md) | A separate plugin: quantitative mathematics and trading research. Works without the index |
+| [research-first/](research-first/README.md) | A separate plugin: plans based on verified papers, Scopus Q1 to Q3 journals first. Needs Python |
 | [archive/](archive/README.md) | Agents and skills removed in 0.4.0; not loaded |
 
 ## Install
 
-From a clone of the repository, one command builds the engine if needed, then installs or updates both plugins for your user:
+From a clone of the repository, one command builds the engine if needed, then installs or updates all plugins for your user:
 
 ```powershell
 pwsh -File setup.ps1        # Windows; or: powershell -ExecutionPolicy Bypass -File setup.ps1

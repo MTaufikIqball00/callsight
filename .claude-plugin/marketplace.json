@@ -1,6 +1,6 @@
 {
   "name": "engineering-intelligence-local",
-  "description": "Local marketplace for the engineering-intelligence and quant-research plugins",
+  "description": "Local marketplace for the engineering-intelligence, quant-research and research-first plugins",
   "owner": { "name": "MTaufikIqball00" },
   "plugins": [
     {
@@ -12,6 +12,11 @@
       "name": "quant-research",
       "source": "./quant-research",
       "description": "Quantitative mathematics and systematic trading research skills"
+    },
+    {
+      "name": "research-first",
+      "source": "./research-first",
+      "description": "Plans based on verified papers from Scopus Q1 to Q3 journals"
     }
   ]
 }
