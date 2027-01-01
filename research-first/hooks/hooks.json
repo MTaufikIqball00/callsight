@@ -1,0 +1,20 @@
+{
+  "description": "In plan mode, ask for verified papers and hold back plans without them",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/research-papers\" hook prompt", "timeout": 10 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/research-papers\" hook plan", "timeout": 20 }
+        ]
+      }
+    ]
+  }
+}
