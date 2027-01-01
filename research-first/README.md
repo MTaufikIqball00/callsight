@@ -47,6 +47,7 @@ Search words and DOIs go to OpenAlex and Crossref, and ISSNs to Elsevier's publi
 - `python -m unittest discover tests`: 12 offline tests.
 - Live on 2027-01-01 against the real services: an invented DOI, a retracted paper and a preprint were all recognised.
 - Two real plan-mode sessions (claude-sonnet-5-6). From an ordinary request Claude used the skill and verified 9 papers, and the claims in the plan matched the abstracts. A plan without papers was returned. About 0.31 and 0.08 USD.
-- NOT EXECUTED: a real SCImago file (the tests use a small imitation of its format), Linux, macOS, and whether plans become better.
+- The real SCImago 2025 file: 32,193 rows read without errors, and a plan resting only on a Q4 journal was returned while Q1 and Q3 passed.
+- NOT EXECUTED: Linux, macOS, and whether plans become better.
 
 License: [MIT](../engineering-intelligence/LICENSE).
